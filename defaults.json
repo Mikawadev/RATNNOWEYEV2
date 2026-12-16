@@ -6,7 +6,7 @@
     {"n": "83", "color": "#b44fe0", "title": "Gare Routière – Église Village", "stops": ["Gare Routière", "François Mitterrand", "Église Village"]}
   ],
   "tariffs": {
-    "validity": "En vigueur de décembre 2026",
+    "validity": "Grille tarifaire en vigueur depuis décembre 2026",
     "sections": [
       {"title": "VOYAGES OCCASIONNELS", "rows": [
         {"label": "Ticket 1h", "sub": "", "price": "1,80 €"},
