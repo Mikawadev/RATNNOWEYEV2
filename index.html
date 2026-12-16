@@ -45,7 +45,7 @@ D.lines.forEach(function(l){var v=sl[l.n]||'normal';if(!ST[v])v='normal';if(v!==
 var d=el('div','card');d.appendChild(head(l));d.appendChild(el('span','badge s-'+v,ST[v]));st.appendChild(d);
 var c=el('div','card'),o=el('ol','stops');c.appendChild(head(l));o.style.setProperty('--c',l.color);l.stops.forEach(function(x){o.appendChild(el('li','',x))});c.appendChild(o);ln.appendChild(c)});
 var b=$('banner');b.className='banner '+(bad.length?'bad':'ok');
-b.textContent=bad.length?'⚠ Trafic impacté sur : ligne'+(bad.length>1?'s ':' ')+bad.join(', '):'✓ Circulation normale sur tout le réseau';
+b.textContent=bad.length?'⚠ Trafic pertubé sur : ligne'+(bad.length>1?'s ':' ')+bad.join(', '):'✓ Circulation normale sur tout le réseau';
 $('date').textContent=D.status&&D.status.updatedAt?'Dernière mise à jour : '+fmt(D.status.updatedAt):'Aucune perturbation signalée.';
 var m=$('msg');m.textContent=(D.status&&D.status.message)||'';m.classList.toggle('hide',!m.textContent);
 $('validity').textContent=D.tariffs.validity||'';
