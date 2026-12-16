@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RATN – Administration</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><div class="bar"><a class="brand" href="index.html"><img src="assets/logo.png" alt="Logo RATN"><span>ADMINISTRATION RATN</span></a><nav aria-label="Navigation"><a href="index.html">← VOIR LE SITE</a></nav></div></header>
+<main>
+<section id="login"><div class="card" style="max-width:420px;margin:0 auto">
+<h2>ACCES RESERVE</h2>
+<div class="row"><div class="grow"><label>Code d’accès<input id="code" type="password" inputmode="numeric" autocomplete="off"></label></div><button class="btn" id="ok">Valider</button></div>
+<p class="meta" id="err" role="alert"></p></div></section>
+<div id="app" class="hide"></div>
+</main>
+<script>
+var $=function(i){return document.getElementById(i)},CODE='',D=null,DEF=null;
+var ST={normal:'Circulation normale',perturbe:'Perturbé',retard:'Retard',devie:'Dévié',aucune:'Aucune circulation'};
+function h(t,p,k){var e=document.createElement(t);for(var a in (p||{})){var v=p[a];if(a==='on')for(var ev in v)e['on'+ev]=v[ev];else if(a==='text')e.textContent=v;else if(a==='value')e.value=v;else e.setAttribute(a,v)}(k||[]).forEach(function(c){e.appendChild(c)});return e}
+function fmt(iso){var d=new Date(iso);return d.toLocaleDateString('fr-FR',{timeZone:'Europe/Paris'})+' à '+d.toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'})}
+function lab(t,i,cls){return h('div',{class:cls||'grow'},[h('label',{text:t},[i])])}
+function inp(v,fn,o){var p=Object.assign({type:'text',value:v||'',on:{input:function(e){fn(e.target.value)}}},o||{});return h('input',p)}
+async function api(body){var r=await fetch('/api/data',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.assign({code:CODE},body))});if(r.status===403)throw new Error('Code refusé.');if(!r.ok)throw new Error('Erreur serveur.');return r.json()}
+async function save(part,value,fb,after){fb.textContent='Enregistrement…';
+try{var s=await api({part:part,value:value});if(s.data&&s.data[part])D[part]=s.data[part];fb.textContent='✅ Enregistré'+(part==='status'&&D.status.updatedAt?' le '+fmt(D.status.updatedAt):'.');if(after)after()}catch(e){fb.textContent='❌ '+e.message}}
+function build(){var A=$('app');A.textContent='';
+/* ETAT */
+var sl=D.status.lines=D.status.lines||{},fb1=h('span',{class:'meta',role:'status'});
+var c1=h('section',{class:'sec'},[h('h2',{text:'ETAT DU RESEAU'}),h('p',{class:'meta',text:D.status.updatedAt?'Dernière mise à jour : '+fmt(D.status.updatedAt):'Aucune mise à jour pour le moment.'}),h('p',{class:'meta',text:'La date et l’heure sont enregistrées automatiquement à la publication.'})]);
+var card1=h('div',{class:'card'});
+D.lines.forEach(function(l){var s=h('select',{on:{change:function(e){sl[l.n]=e.target.value}}});for(var k in ST){var o=h('option',{value:k,text:ST[k]});if((sl[l.n]||'normal')===k)o.selected=true;s.appendChild(o)}
+var n=h('span',{class:'num',text:l.n});n.style.background=l.color;card1.appendChild(h('div',{class:'row'},[n,lab('Ligne '+l.n+' – '+l.title,s)]))});
+card1.appendChild(h('label',{text:'Message (facultatif)'},[h('textarea',{rows:2,style:'width:100%',on:{input:function(e){D.status.message=e.target.value}},value:D.status.message||''})]));
+card1.appendChild(h('div',{class:'row'},[h('button',{class:'btn',text:'Publier l’état du réseau',on:{click:function(){save('status',D.status,fb1,build)}}}),
+h('button',{class:'btn alt',text:'Tout remettre à normal',on:{click:function(){D.lines.forEach(function(l){sl[l.n]='normal'});D.status.message='';save('status',D.status,fb1,build)}}}),fb1]));
+c1.appendChild(card1);A.appendChild(c1);
+/* LIGNES */
+var fb2=h('span',{class:'meta',role:'status'}),c2=h('section',{class:'sec'},[h('h2',{text:'LIGNES ET ARRETS'})]),card2=h('div',{class:'card'});
+D.lines.forEach(function(l,i){card2.appendChild(h('div',{class:'in'},[h('div',{class:'row'},[lab('N°',inp(l.n,function(v){l.n=v},{maxlength:6,style:'width:80px'}),''),lab('Titre',inp(l.title,function(v){l.title=v})),lab('Couleur',inp(l.color,function(v){l.color=v},{type:'color'}),'')]),
+h('label',{text:'Arrêts (un par ligne, dans l’ordre)'},[h('textarea',{rows:Math.max(3,l.stops.length+1),style:'width:100%',on:{input:function(e){l.stops=e.target.value.split('\n').map(function(x){return x.trim()}).filter(Boolean)}},value:l.stops.join('\n')})]),
+h('div',{class:'row'},[h('button',{class:'btn del sm',text:'Supprimer cette ligne',on:{click:function(){if(confirm('Supprimer la ligne '+l.n+' ?')){D.lines.splice(i,1);build()}}}})])]))});
+card2.appendChild(h('div',{class:'row'},[h('button',{class:'btn alt sm',text:'+ Ajouter une ligne',on:{click:function(){D.lines.push({n:'',color:'#888888',title:'',stops:[]});build()}}}),
+h('button',{class:'btn',text:'Enregistrer les lignes',on:{click:function(){var ns=D.lines.map(function(l){return l.n.trim()});if(ns.some(function(n){return !n})||new Set(ns).size!==ns.length){fb2.textContent='❌ Chaque ligne doit avoir un numéro unique.';return}save('lines',D.lines,fb2,build)}}}),fb2]));
+c2.appendChild(card2);A.appendChild(c2);
+/* TARIFS */
+var T=D.tariffs,fb3=h('span',{class:'meta',role:'status'}),c3=h('section',{class:'sec'},[h('h2',{text:'TARIFICATION'})]),card3=h('div',{class:'card'});
+card3.appendChild(h('div',{class:'row'},[lab('Mention de validité',inp(T.validity,function(v){T.validity=v}))]));
+T.sections.forEach(function(s,si){var box=h('div',{class:'in'},[h('div',{class:'row'},[lab('Titre du tableau',inp(s.title,function(v){s.title=v})),h('button',{class:'btn del sm',text:'Supprimer le tableau',on:{click:function(){if(confirm('Supprimer ce tableau ?')){T.sections.splice(si,1);build()}}}})])]);
+s.rows.forEach(function(r,ri){box.appendChild(h('div',{class:'row'},[lab('Libellé',inp(r.label,function(v){r.label=v})),lab('Précision',inp(r.sub,function(v){r.sub=v})),lab('Prix',inp(r.price,function(v){r.price=v},{style:'width:110px'}),''),h('button',{class:'btn del sm',text:'✕','aria-label':'Supprimer la ligne',on:{click:function(){s.rows.splice(ri,1);build()}}})]))});
+box.appendChild(h('button',{class:'btn alt sm',text:'+ Ajouter une ligne de prix',on:{click:function(){s.rows.push({label:'',sub:'',price:''});build()}}}));card3.appendChild(box)});
+card3.appendChild(h('div',{class:'row'},[h('button',{class:'btn alt sm',text:'+ Ajouter un tableau',on:{click:function(){T.sections.push({title:'NOUVEAU TABLEAU',rows:[]});build()}}}),
+h('button',{class:'btn',text:'Enregistrer les tarifs',on:{click:function(){save('tariffs',T,fb3,build)}}}),fb3]));
+c3.appendChild(card3);A.appendChild(c3)}
+$('ok').onclick=async function(){CODE=$('code').value.trim();$('err').textContent='';
+try{await api({check:true})}catch(e){$('err').textContent=e.message==='Erreur serveur.'?'Serveur injoignable.':'Code incorrect.';return}
+try{DEF=await(await fetch('defaults.json')).json();var s=null;try{var r=await fetch('/api/data',{cache:'no-store'});if(r.ok)s=await r.json()}catch(e){}
+D=JSON.parse(JSON.stringify(Object.assign({},DEF,s||{})));D.status=Object.assign({lines:{},message:'',updatedAt:null},D.status);
+$('login').classList.add('hide');$('app').classList.remove('hide');build()}catch(e){$('err').textContent='Chargement impossible.'}};
+$('code').addEventListener('keydown',function(e){if(e.key==='Enter')$('ok').click()});
+</script>
+</body>
+</html>
