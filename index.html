@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>RATN – Transports de Noweye</title>
+<meta name="description" content="Réseau de bus RATN de Noweye RP : état du réseau, lignes 13, 30 et 83, plan et tarifs.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="icon" href="assets/logo.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#contenu">Aller au contenu</a>
+<header><div class="bar"><a class="brand" href="#top"><img src="assets/logo.png" alt="Logo RATN"><span>RATN</span></a>
+<nav aria-label="Navigation principale"><a href="#etat">ETAT DU RESEAU</a><a href="#lignes">LIGNES</a><a href="#plan">PLAN</a><a href="#tarifs">TARIFS</a></nav></div></header>
+
+<div class="hero" id="top"><img src="assets/logo.png" alt="">
+<h1>RESEAU RATN</h1><p>Transports de Noweye · 2026</p>
+<div class="cta"><a class="btn" href="#etat">🚦 ETAT DU RESEAU</a><a class="btn alt" href="#plan">🌐 PLAN DU RESEAU</a><a class="btn alt" href="#tarifs">🎟️ TARIFS</a></div></div>
+
+<main id="contenu">
+<section id="etat" aria-labelledby="h-etat"><div class="sh"><span class="ic" aria-hidden="true">🚦</span><h2 id="h-etat">ETAT DU RESEAU</h2></div>
+<p class="sub" id="date">Chargement…</p>
+<div id="banner" class="banner ok" role="status" aria-live="polite"></div>
+<div class="grid" id="status"></div>
+<div class="note hide" id="msg"></div></section>
+
+<section id="lignes" aria-labelledby="h-l"><div class="sh"><span class="ic" aria-hidden="true">🚌</span><h2 id="h-l">LES LIGNES</h2></div><p class="sub">Les arrêts de chaque ligne, dans l’ordre.</p><div class="grid" id="lines"></div></section>
+
+<section id="plan" aria-labelledby="h-p"><div class="sh"><span class="ic" aria-hidden="true">🌐</span><h2 id="h-p">PLAN DU RESEAU</h2></div><p class="sub">Faites défiler horizontalement sur téléphone pour voir tout le plan.</p>
+<div class="card mapwrap"><img src="assets/plan.png" alt="Plan du réseau RATN avec les lignes de bus et leurs arrêts : Justice, Manufacture, Mairie, Place de Noweye, Chantenay, Roosevelt, Boulevard de Doulon, Rousseau, Gare Routière, F. Mitterrand"></div></section>
+
+<section id="tarifs" aria-labelledby="h-t"><div class="sh"><span class="ic" aria-hidden="true">🎟️</span><h2 id="h-t">TARIFICATION</h2></div><p class="sub" id="validity"></p><div class="grid" id="tgrid"></div></section>
+</main>
+<footer>© 2026 RATN · Réseau de transports de Noweye RP</footer>
+
+<script>
+var $=function(i){return document.getElementById(i)},D=null,DEF=null;
+var ST={normal:'✓ Circulation normale',perturbe:'⚠ Perturbé',retard:'⏱ Retard',devie:'↪ Dévié',aucune:'⛔ Aucune circulation'};
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x)e.textContent=x;return e}
+function fmt(iso){var d=new Date(iso),o={timeZone:'Europe/Paris'};return d.toLocaleDateString('fr-FR',o)+' à '+d.toLocaleTimeString('fr-FR',{timeZone:'Europe/Paris',hour:'2-digit',minute:'2-digit'})}
+function head(l){var h=el('div','lh'),n=el('span','num',l.n);n.style.background=l.color;h.appendChild(n);h.appendChild(el('h3','',l.title));return h}
+function render(){
+var sl=(D.status&&D.status.lines)||{},bad=[],st=$('status'),ln=$('lines');st.textContent='';ln.textContent='';
+D.lines.forEach(function(l){var v=sl[l.n]||'normal';if(!ST[v])v='normal';if(v!=='normal')bad.push(l.n);
+var d=el('div','card');d.appendChild(head(l));d.appendChild(el('span','badge s-'+v,ST[v]));st.appendChild(d);
+var c=el('div','card'),o=el('ol','stops');c.appendChild(head(l));o.style.setProperty('--c',l.color);l.stops.forEach(function(x){o.appendChild(el('li','',x))});c.appendChild(o);ln.appendChild(c)});
+var b=$('banner');b.className='banner '+(bad.length?'bad':'ok');
+b.textContent=bad.length?'⚠ Trafic impacté sur : ligne'+(bad.length>1?'s ':' ')+bad.join(', '):'✓ Circulation normale sur tout le réseau';
+$('date').textContent=D.status&&D.status.updatedAt?'Dernière mise à jour : '+fmt(D.status.updatedAt):'Aucune perturbation signalée.';
+var m=$('msg');m.textContent=(D.status&&D.status.message)||'';m.classList.toggle('hide',!m.textContent);
+$('validity').textContent=D.tariffs.validity||'';
+var g=$('tgrid');g.textContent='';
+D.tariffs.sections.forEach(function(s){var c=el('div','card'),t=el('table'),cp=el('caption','',s.title),tb=el('tbody');t.appendChild(cp);
+s.rows.forEach(function(r){var tr=el('tr'),a=el('td','',r.label);if(r.sub){a.appendChild(document.createElement('br'));a.appendChild(el('span','meta',r.sub))}tr.appendChild(a);tr.appendChild(el('td','',r.price));tb.appendChild(tr)});
+t.appendChild(tb);c.appendChild(t);g.appendChild(c)})}
+async function load(){try{if(!DEF)DEF=await(await fetch('defaults.json')).json();var s=null;
+try{var r=await fetch('/api/data',{cache:'no-store'});if(r.ok)s=await r.json()}catch(e){}
+D=Object.assign({},DEF,s||{});render()}catch(e){$('date').textContent='Impossible de charger les données.'}}
+load();setInterval(load,60000);
+</script>
+</body>
+</html>
