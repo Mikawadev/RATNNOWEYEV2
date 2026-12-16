@@ -1,0 +1,30 @@
+{
+  "status": {"updatedAt": null, "message": "", "lines": {"13": "normal", "30": "normal", "83": "normal"}},
+  "lines": [
+    {"n": "13", "color": "#1e82c3", "title": "Gare Routière – Roosevelt", "stops": ["Gare Routière", "Justice", "Manufacture", "Place de Noweye", "Boulevard de Doulon", "François Mitterrand", "Roosevelt"]},
+    {"n": "30", "color": "#2e9e1f", "title": "Chantenay – Justice", "stops": ["Chantenay", "Rousseau", "Gare Routière", "Roosevelt", "Manufacture", "Justice"]},
+    {"n": "83", "color": "#b44fe0", "title": "Gare Routière – Église Village", "stops": ["Gare Routière", "François Mitterrand", "Église Village"]}
+  ],
+  "tariffs": {
+    "validity": "En vigueur de décembre 2026",
+    "sections": [
+      {"title": "VOYAGES OCCASIONNELS", "rows": [
+        {"label": "Ticket 1h", "sub": "", "price": "1,80 €"},
+        {"label": "Ticket 1h × 10", "sub": "", "price": "15,30 €"},
+        {"label": "Ticket 24h", "sub": "", "price": "5,90 €"},
+        {"label": "Ticket 48h", "sub": "", "price": "10,00 €"},
+        {"label": "Ticket 72h", "sub": "", "price": "14,20 €"}]},
+      {"title": "ABONNEMENTS", "rows": [
+        {"label": "7 jours · 25 ans et moins", "sub": "", "price": "18,00 €"},
+        {"label": "7 jours · 26–60 ans", "sub": "", "price": "20,90 €"},
+        {"label": "7 jours · 61 ans et plus", "sub": "", "price": "19,20 €"},
+        {"label": "Mensuel · 25 ans et moins", "sub": "", "price": "23,00 €"},
+        {"label": "Mensuel · 26–60 ans", "sub": "", "price": "39,00 €"},
+        {"label": "Mensuel · 61 ans et plus", "sub": "", "price": "35,00 €"},
+        {"label": "Annuel", "sub": "", "price": "203,00 €"}]},
+      {"title": "SUPPORTS POUR VOYAGER", "rows": [
+        {"label": "Ticket Rechargeable", "sub": "Recharge titres de transport", "price": "3,00 €"},
+        {"label": "Carte RATN", "sub": "Recharge abonnement", "price": "5,00 €"}]}
+    ]
+  }
+}
